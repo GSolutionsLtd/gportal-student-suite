@@ -1075,10 +1075,10 @@ export default function CheckResult() {
                 <TableRow>
                   <TableHead className="w-12">#</TableHead>
                   <TableHead>Subject</TableHead>
-                  <TableHead className="text-center w-16">T1 (10)</TableHead>
-                  <TableHead className="text-center w-16">T2 (10)</TableHead>
-                  <TableHead className="text-center w-16">Other (10)</TableHead>
-                  <TableHead className="text-center w-16">Exam (70)</TableHead>
+                  <TableHead className="text-center w-16">BOTT (10)</TableHead>
+                  <TableHead className="text-center w-16">CA1 (10)</TableHead>
+                  <TableHead className="text-center w-16">CA2 (10)</TableHead>
+                  <TableHead className="text-center w-16">Exams (70)</TableHead>
                   <TableHead className="text-center w-16">Total</TableHead>
                   <TableHead className="text-center w-20 print:hidden">Class Avg</TableHead>
                   <TableHead className="text-center w-14">Grade</TableHead>

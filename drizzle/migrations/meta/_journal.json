@@ -57,6 +57,13 @@
       "when": 1793781757372,
       "tag": "0007_fix_student_registration_and_logo_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795159001529,
+      "tag": "0008_atomic_academic_periods_and_cbt_validation",
+      "breakpoints": true
     }
   ]
 }

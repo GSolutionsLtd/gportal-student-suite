@@ -2,3 +2,7 @@
 - [x] Fix Create Academic Session failure
 - [x] Fix school logo upload in School Settings (all schools)
 - [x] Fix student registration error
+- [ ] Verify missing students and class choices without changing school ownership
+- [ ] Rename academic score labels to BOTT, CA1, CA2, Exams throughout screens and exports
+- [ ] Harden and test school-scoped CBT score synchronization
+- [ ] Make current session/term changes atomic and preserve archived records

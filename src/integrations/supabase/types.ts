@@ -3987,6 +3987,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      save_academic_period: {
+        Args: { _data: Json; _id: string; _kind: string }
+        Returns: string
+      }
       save_result_component: {
         Args: {
           _class_arm_id: string
@@ -4043,6 +4047,7 @@ export type Database = {
           website_sections: number
         }[]
       }
+      sync_cbt_attempt: { Args: { _attempt_id: string }; Returns: number }
       sync_cbt_score: {
         Args: {
           _class_arm_id: string
@@ -4062,6 +4067,15 @@ export type Database = {
           school_id: string
           school_name: string
         }[]
+      }
+      validate_score_destination: {
+        Args: {
+          _class_arm_id: string
+          _student_id: string
+          _subject_id: string
+          _term_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {

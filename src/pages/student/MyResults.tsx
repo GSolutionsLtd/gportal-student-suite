@@ -381,10 +381,10 @@ export default function MyResults() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Subject</TableHead>
-                    <TableHead className="text-center">Test 1 (10)</TableHead>
-                    <TableHead className="text-center">Test 2 (10)</TableHead>
-                    <TableHead className="text-center">Other (10)</TableHead>
-                    <TableHead className="text-center">Exam (70)</TableHead>
+                    <TableHead className="text-center">BOTT (10)</TableHead>
+                    <TableHead className="text-center">CA1 (10)</TableHead>
+                    <TableHead className="text-center">CA2 (10)</TableHead>
+                    <TableHead className="text-center">Exams (70)</TableHead>
                     <TableHead className="text-center">Total</TableHead>
                     <TableHead className="text-center">Grade</TableHead>
                   </TableRow>

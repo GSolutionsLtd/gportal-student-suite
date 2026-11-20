@@ -558,7 +558,7 @@ export async function generateComprehensiveResultPDF(data: ResultData): Promise<
 
   autoTable(doc, {
     startY: yPos,
-    head: [['S/N', 'Subject', 'T1 (10)', 'T2 (10)', 'Other (10)', 'Exam (70)', 'Total (100)', 'Grade', 'Remark']],
+    head: [['S/N', 'Subject', 'BOTT (10)', 'CA1 (10)', 'CA2 (10)', 'Exams (70)', 'Total (100)', 'Grade', 'Remark']],
     body: tableData,
     theme: 'grid',
     headStyles: {
@@ -1377,7 +1377,7 @@ export async function generateBulkResultsPDF(results: ResultData[]): Promise<voi
 
     autoTable(doc, {
       startY: yPos,
-      head: [['#', 'Subject', 'T1', 'T2', 'Other', 'Exam', 'Total', 'Grade']],
+      head: [['#', 'Subject', 'BOTT', 'CA1', 'CA2', 'Exams', 'Total', 'Grade']],
       body: tableData,
       theme: 'striped',
       headStyles: {

@@ -559,10 +559,10 @@ export default function ScoreReset() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Subject</TableHead>
-                  <TableHead className="text-center">T1</TableHead>
-                  <TableHead className="text-center">T2</TableHead>
-                  <TableHead className="text-center">Other</TableHead>
-                  <TableHead className="text-center">Exam</TableHead>
+                  <TableHead className="text-center">BOTT</TableHead>
+                  <TableHead className="text-center">CA1</TableHead>
+                  <TableHead className="text-center">CA2</TableHead>
+                  <TableHead className="text-center">Exams</TableHead>
                   <TableHead className="text-center">Total</TableHead>
                   <TableHead className="text-center">Grade</TableHead>
                 </TableRow>
@@ -602,10 +602,10 @@ export default function ScoreReset() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Subject</TableHead>
-                  <TableHead className="text-center w-20">T1 (10)</TableHead>
-                  <TableHead className="text-center w-20">T2 (10)</TableHead>
-                  <TableHead className="text-center w-20">Other (10)</TableHead>
-                  <TableHead className="text-center w-20">Exam (70)</TableHead>
+                  <TableHead className="text-center w-20">BOTT (10)</TableHead>
+                  <TableHead className="text-center w-20">CA1 (10)</TableHead>
+                  <TableHead className="text-center w-20">CA2 (10)</TableHead>
+                  <TableHead className="text-center w-20">Exams (70)</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

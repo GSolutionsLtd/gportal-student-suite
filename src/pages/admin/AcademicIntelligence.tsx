@@ -487,7 +487,7 @@ const AcademicIntelligence = () => {
               <Card>
                 <CardHeader>
                   <CardTitle>Predictive End-of-Term Outcomes</CardTitle>
-                  <CardDescription>Based on continuous assessment patterns (Test 1, Test 2, Exam trends)</CardDescription>
+                  <CardDescription>Based on continuous assessment patterns (BOTT, CA1, Exam trends)</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {predictiveData.length > 0 ? (

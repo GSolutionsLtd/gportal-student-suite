@@ -545,7 +545,7 @@ export default function ResultEntry() {
               <div className="flex-1">
                 <p className="text-sm text-muted-foreground mb-1">Score Weights</p>
                 <p className="text-sm font-medium">
-                  T1: {scoreWeights.test1_weight}% | T2: {scoreWeights.test2_weight}% | Other: {scoreWeights.other_assessment_weight}% | Exam: {scoreWeights.exam_weight}%
+                  BOTT: {scoreWeights.test1_weight}% | CA1: {scoreWeights.test2_weight}% | CA2: {scoreWeights.other_assessment_weight}% | Exams: {scoreWeights.exam_weight}%
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -578,25 +578,25 @@ export default function ResultEntry() {
                   <TableHead className="min-w-[100px]">Adm. No.</TableHead>
                   <TableHead className="min-w-[150px]">Student Name</TableHead>
                   <TableHead className="w-20 text-center">
-                    Test 1
+                    BOTT
                     <span className="block text-xs font-normal text-muted-foreground">
                       (10 Marks)
                     </span>
                   </TableHead>
                   <TableHead className="w-20 text-center">
-                    Test 2
+                    CA1
                     <span className="block text-xs font-normal text-muted-foreground">
                       (10 Marks)
                     </span>
                   </TableHead>
                   <TableHead className="w-20 text-center">
-                    Other
+                    CA2
                     <span className="block text-xs font-normal text-muted-foreground">
                       (10 Marks)
                     </span>
                   </TableHead>
                   <TableHead className="w-20 text-center">
-                    Exam
+                    Exams
                     <span className="block text-xs font-normal text-muted-foreground">
                       (70 Marks)
                     </span>

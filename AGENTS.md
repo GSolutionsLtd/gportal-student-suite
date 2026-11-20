@@ -1,3 +1,5 @@
 - Teacher score saves go through the save_result_component RPC (ON CONFLICT upsert) — prevents duplicate-result races when many teachers save at once.
+- Academic period forms save through save_academic_period with a per-school transaction lock and unique current indexes — failed or concurrent switches cannot leave duplicate current periods.
+- CBT syncing uses sync_cbt_attempt and shared destination selection — scores are derived from stored attempts and validated against school/class/term before updating the teacher score table.
 - Public admission forms write only via submit_admission_application RPC — anon has no direct table access.
 - Company Paystack key: SaaS subscriptions, CareerAid, counselor payouts. School fees and admission fees: each school's own Paystack key (school_payment_secrets, service-role only).

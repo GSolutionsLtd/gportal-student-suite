@@ -522,10 +522,10 @@ export default function CBTManagement() {
                 <Select value={examForm.exam_type} onValueChange={(v) => setExamForm({ ...examForm, exam_type: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="test1">Test 1</SelectItem>
-                    <SelectItem value="test2">Test 2</SelectItem>
-                    <SelectItem value="other">Other Assessment</SelectItem>
-                    <SelectItem value="exam">Exam</SelectItem>
+                    <SelectItem value="test1">BOTT</SelectItem>
+                    <SelectItem value="test2">CA1</SelectItem>
+                    <SelectItem value="other">CA2</SelectItem>
+                    <SelectItem value="exam">Exams</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

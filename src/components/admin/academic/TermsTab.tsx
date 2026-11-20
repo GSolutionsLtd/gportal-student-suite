@@ -75,36 +75,14 @@ export const TermsTab = () => {
       result_entry_deadline: formData.result_entry_deadline || null,
     };
 
-    if (formData.is_current) {
-      await supabase
-        .from("terms")
-        .update({ is_current: false })
-        .neq("id", editingTerm?.id || "00000000-0000-0000-0000-000000000000");
-    }
-
-    if (editingTerm) {
-      const { error } = await supabase
-        .from("terms")
-        .update(payload)
-        .eq("id", editingTerm.id);
-
-      if (error) {
-        toast.error("Failed to update term");
-      } else {
-        toast.success("Term updated successfully");
-        fetchData();
-        resetForm();
-      }
-    } else {
-      const { error } = await supabase.from("terms").insert(payload);
-
-      if (error) {
-        toast.error("Failed to create term");
-      } else {
-        toast.success("Term created successfully");
-        fetchData();
-        resetForm();
-      }
+    const { error } = await supabase.rpc("save_academic_period", {
+      _kind: "term", _id: editingTerm?.id ?? null, _data: payload,
+    });
+    if (error) toast.error(error.message);
+    else {
+      toast.success(editingTerm ? "Term updated successfully" : "Term created successfully");
+      fetchData();
+      resetForm();
     }
   };
 
@@ -298,7 +276,7 @@ export const TermsTab = () => {
                     {term.is_current ? (
                       <Badge>Current</Badge>
                     ) : (
-                      <Badge variant="secondary">Inactive</Badge>
+                      <Badge variant="secondary">Archived</Badge>
                     )}
                   </TableCell>
                   <TableCell className="text-right">

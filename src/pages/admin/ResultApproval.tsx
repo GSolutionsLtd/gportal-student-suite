@@ -1260,9 +1260,9 @@ export default function ResultApproval() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Subject</TableHead>
-                    <TableHead className="text-center">Test 1</TableHead>
-                    <TableHead className="text-center">Test 2</TableHead>
-                    <TableHead className="text-center">Exam</TableHead>
+                    <TableHead className="text-center">BOTT</TableHead>
+                    <TableHead className="text-center">CA1</TableHead>
+                    <TableHead className="text-center">Exams</TableHead>
                     <TableHead className="text-center">Total</TableHead>
                     <TableHead className="text-center">Grade</TableHead>
                   </TableRow>

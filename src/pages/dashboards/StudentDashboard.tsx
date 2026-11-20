@@ -300,9 +300,9 @@ export default function StudentDashboard() {
                 <thead>
                   <tr className="border-b border-border">
                     <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Subject</th>
-                    <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">Test 1</th>
-                    <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">Test 2</th>
-                    <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">Exam</th>
+                    <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">BOTT</th>
+                    <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">CA1</th>
+                    <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">Exams</th>
                     <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">Total</th>
                     <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">Grade</th>
                   </tr>

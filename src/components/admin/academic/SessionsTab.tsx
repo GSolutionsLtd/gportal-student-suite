@@ -53,39 +53,14 @@ export const SessionsTab = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (formData.is_current) {
-      // Unset current flag on other sessions
-      await supabase
-        .from("academic_sessions")
-        .update({ is_current: false })
-        .neq("id", editingSession?.id || "00000000-0000-0000-0000-000000000000");
-    }
-
-    if (editingSession) {
-      const { error } = await supabase
-        .from("academic_sessions")
-        .update(formData)
-        .eq("id", editingSession.id);
-
-      if (error) {
-        toast.error("Failed to update session");
-      } else {
-        toast.success("Session updated successfully");
-        fetchSessions();
-        resetForm();
-      }
-    } else {
-      const { error } = await supabase
-        .from("academic_sessions")
-        .insert(formData);
-
-      if (error) {
-        toast.error(formData.end_date <= formData.start_date ? "End date must be after the start date" : `Failed to create session: ${error.message}`);
-      } else {
-        toast.success("Session created successfully");
-        fetchSessions();
-        resetForm();
-      }
+    const { error } = await supabase.rpc("save_academic_period", {
+      _kind: "session", _id: editingSession?.id ?? null, _data: formData,
+    });
+    if (error) toast.error(error.message);
+    else {
+      toast.success(editingSession ? "Session updated successfully" : "Session created successfully");
+      fetchSessions();
+      resetForm();
     }
   };
 
@@ -218,7 +193,7 @@ export const SessionsTab = () => {
                     {session.is_current ? (
                       <Badge>Current</Badge>
                     ) : (
-                      <Badge variant="secondary">Inactive</Badge>
+                      <Badge variant="secondary">Archived</Badge>
                     )}
                   </TableCell>
                   <TableCell className="text-right">

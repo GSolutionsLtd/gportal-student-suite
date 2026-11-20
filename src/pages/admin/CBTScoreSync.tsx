@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Loader2, Download, CheckCircle, AlertTriangle, Zap, Eye } from "lucide-react";
+import { attemptPercentage, bestDestinationAttempts, scoreMaximum } from "@/lib/cbtSync";
 import { Progress } from "@/components/ui/progress";
 
 interface SyncPreview {
@@ -36,10 +37,10 @@ interface SyncedEntry {
 }
 
 const EXAM_TYPE_LABELS: Record<string, string> = {
-  test1: "Test 1",
-  test2: "Test 2",
-  other: "Other Assessment",
-  exam: "Exam",
+  test1: "BOTT",
+  test2: "CA1",
+  other: "CA2",
+  exam: "Exams",
 };
 
 const SCORE_FIELD_MAP: Record<string, string> = {
@@ -94,12 +95,13 @@ export default function CBTScoreSync() {
     setSyncedEntries([]);
 
     try {
-      const { data: exams } = await supabase
+      const { data: exams, error: examsError } = await supabase
         .from("cbt_exams")
         .select("id, title, subject_id, class_arm_id, total_marks, exam_type")
         .eq("term_id", selectedTerm)
         .eq("status", "published");
 
+      if (examsError) throw examsError;
       if (!exams || exams.length === 0) {
         toast({ title: "No exams found", description: "No published CBT exams for this term" });
         setPreviewLoading(false);
@@ -107,12 +109,13 @@ export default function CBTScoreSync() {
       }
 
       const examIds = exams.map((e) => e.id);
-      const { data: attempts } = await supabase
+      const { data: attempts, error: attemptsError } = await supabase
         .from("cbt_attempts")
         .select("*")
         .in("exam_id", examIds)
         .eq("status", "completed");
 
+      if (attemptsError) throw attemptsError;
       if (!attempts || attempts.length === 0) {
         toast({ title: "No completed attempts", description: "No students have completed exams yet" });
         setPreviewLoading(false);
@@ -134,17 +137,11 @@ export default function CBTScoreSync() {
       const subjectMap = new Map((subjects || []).map((s) => [s.id, s.name]));
       const examMap = new Map(exams.map((e) => [e.id, e]));
 
-      const bestAttempts = new Map<string, typeof attempts[0]>();
-      attempts.forEach((a) => {
-        const key = `${a.student_id}_${a.exam_id}`;
-        const existing = bestAttempts.get(key);
-        if (!existing || (a.score || 0) > (existing.score || 0)) {
-          bestAttempts.set(key, a);
-        }
-      });
+      const bestAttempts = bestDestinationAttempts(attempts, exams);
 
-      const previewData: SyncPreview[] = Array.from(bestAttempts.values()).map((a) => {
-        const exam = examMap.get(a.exam_id)!;
+      const previewData: SyncPreview[] = bestAttempts.flatMap((a) => {
+        const exam = examMap.get(a.exam_id);
+        if (!exam) return [];
         const student = studentMap.get(a.student_id);
         return {
           student_id: a.student_id,
@@ -154,8 +151,8 @@ export default function CBTScoreSync() {
           subject_name: subjectMap.get(exam.subject_id) || "—",
           exam_title: exam.title,
           score: a.score || 0,
-          total_marks: exam.total_marks,
-          percentage: a.percentage || 0,
+          total_marks: a.total_marks ?? 0,
+          percentage: attemptPercentage(a),
           exam_type: (exam as any).exam_type || "exam",
         };
       });
@@ -180,29 +177,24 @@ export default function CBTScoreSync() {
     let errors = 0;
 
     try {
-      const { data: exams } = await supabase
+      const { data: exams, error: examsError } = await supabase
         .from("cbt_exams")
         .select("id, subject_id, class_arm_id, exam_type, total_marks")
         .eq("term_id", selectedTerm)
         .eq("status", "published");
 
+      if (examsError) throw examsError;
       const examMap = new Map((exams || []).map((e) => [e.id, e]));
 
       const examIds = (exams || []).map((e) => e.id);
-      const { data: attempts } = await supabase
+      const { data: attempts, error: attemptsError } = await supabase
         .from("cbt_attempts")
         .select("*")
         .in("exam_id", examIds)
         .eq("status", "completed");
 
-      const bestAttempts = new Map<string, any>();
-      (attempts || []).forEach((a) => {
-        const key = `${a.student_id}_${a.exam_id}`;
-        const existing = bestAttempts.get(key);
-        if (!existing || (a.score || 0) > (existing.score || 0)) {
-          bestAttempts.set(key, a);
-        }
-      });
+      if (attemptsError) throw attemptsError;
+      const bestAttempts = bestDestinationAttempts(attempts || [], exams || []);
 
       // Get reference data for display
       const classArmIds = [...new Set((exams || []).map(e => e.class_arm_id))];
@@ -219,18 +211,16 @@ export default function CBTScoreSync() {
       const armMap = new Map((classArms || []).map((a: any) => [a.id, `${a.class?.name || ''} ${a.name}`]));
       const subjectMap = new Map((subjects || []).map((s) => [s.id, s.name]));
 
-      const total = bestAttempts.size;
+      const total = bestAttempts.length;
       let processed = 0;
 
-      for (const [, attempt] of bestAttempts) {
+      for (const attempt of bestAttempts) {
         const exam = examMap.get(attempt.exam_id);
         if (!exam) { processed++; continue; }
 
         const examType = SCORE_FIELD_MAP[(exam as any).exam_type] ? (exam as any).exam_type : "exam";
-        const pct = attempt.percentage != null
-          ? Number(attempt.percentage)
-          : (exam.total_marks ? (Number(attempt.score || 0) / Number(exam.total_marks)) * 100 : 0);
-        let scoreValue = Math.round((pct * (examType === "exam" ? 70 : 10)) / 10) / 10;
+        const pct = attemptPercentage(attempt);
+        let scoreValue = Math.round(pct * scoreMaximum(examType) / 10) / 10;
         const student = studentMap.get(attempt.student_id);
         const studentName = student ? `${student.first_name} ${student.last_name}` : "Unknown";
         const admNo = student?.admission_number || "—";
@@ -238,13 +228,8 @@ export default function CBTScoreSync() {
         try {
           // Same score table teachers use (results + result_components), scaled to
           // the field max (Test/Other = 10, Exam = 70), other fields left untouched.
-          const { data: saved, error } = await (supabase as any).rpc("sync_cbt_score", {
-            _student_id: attempt.student_id,
-            _term_id: selectedTerm,
-            _class_arm_id: exam.class_arm_id,
-            _subject_id: exam.subject_id,
-            _field: examType,
-            _percentage: pct,
+          const { data: saved, error } = await supabase.rpc("sync_cbt_attempt", {
+            _attempt_id: attempt.id,
           });
           if (error) throw error;
           if (saved != null) scoreValue = Number(saved);
@@ -282,7 +267,7 @@ export default function CBTScoreSync() {
       <div>
         <h1 className="text-2xl font-bold text-foreground">CBT Score Sync</h1>
         <p className="text-muted-foreground">
-          Automatically populate student results from CBT exam scores. Each exam's type (Test 1, Test 2, Other, Exam) determines which score column is populated.
+          Automatically populate student results from CBT exam scores. Each exam's type (BOTT, CA1, CA2, Exams) determines which score column is populated.
         </p>
       </div>
 

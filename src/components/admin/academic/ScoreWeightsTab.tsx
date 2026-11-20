@@ -189,7 +189,7 @@ export const ScoreWeightsTab = () => {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="test1">Test 1 (%)</Label>
+                  <Label htmlFor="test1">BOTT (%)</Label>
                   <Input
                     id="test1"
                     type="number"
@@ -201,7 +201,7 @@ export const ScoreWeightsTab = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="test2">Test 2 (%)</Label>
+                  <Label htmlFor="test2">CA1 (%)</Label>
                   <Input
                     id="test2"
                     type="number"
@@ -213,7 +213,7 @@ export const ScoreWeightsTab = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="other">Other (%)</Label>
+                  <Label htmlFor="other">CA2 (%)</Label>
                   <Input
                     id="other"
                     type="number"
@@ -225,7 +225,7 @@ export const ScoreWeightsTab = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="exam">Exam (%)</Label>
+                  <Label htmlFor="exam">Exams (%)</Label>
                   <Input
                     id="exam"
                     type="number"
@@ -275,10 +275,10 @@ export const ScoreWeightsTab = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Session</TableHead>
-                <TableHead className="text-center">Test 1</TableHead>
-                <TableHead className="text-center">Test 2</TableHead>
-                <TableHead className="text-center">Other</TableHead>
-                <TableHead className="text-center">Exam</TableHead>
+                <TableHead className="text-center">BOTT</TableHead>
+                <TableHead className="text-center">CA1</TableHead>
+                <TableHead className="text-center">CA2</TableHead>
+                <TableHead className="text-center">Exams</TableHead>
                 <TableHead className="text-center">Total</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
