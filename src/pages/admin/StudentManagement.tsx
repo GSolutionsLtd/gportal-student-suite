@@ -33,6 +33,7 @@ import { Plus, Pencil, Trash2, Search, Users, Loader2, Upload } from "lucide-rea
 import { format } from "date-fns";
 import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 import { BulkStudentImport } from "@/components/admin/BulkStudentImport";
+import { useSchoolContext } from "@/hooks/useSchoolContext";
 
 type Student = Tables<"students">;
 type ClassArm = Tables<"class_arms">;
@@ -68,6 +69,7 @@ const defaultFormData: StudentFormData = {
 
 export default function StudentManagement() {
   const { toast } = useToast();
+  const { schoolId } = useSchoolContext();
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
@@ -77,12 +79,14 @@ export default function StudentManagement() {
   const [filterClass, setFilterClass] = useState<string>("all");
 
   // Fetch students
-  const { data: students = [], isLoading: studentsLoading } = useQuery({
-    queryKey: ["students"],
+  const { data: students = [], isLoading: studentsLoading, error: studentsError } = useQuery({
+    queryKey: ["students", schoolId],
+    enabled: !!schoolId,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("students")
         .select("*")
+        .eq("school_id", schoolId ?? "")
         .order("last_name", { ascending: true });
       if (error) throw error;
       return data as Student[];
@@ -90,12 +94,14 @@ export default function StudentManagement() {
   });
 
   // Fetch class arms with class info
-  const { data: classArms = [] } = useQuery({
-    queryKey: ["class-arms-with-classes"],
+  const { data: classArms = [], error: armsError } = useQuery({
+    queryKey: ["class-arms-with-classes", schoolId],
+    enabled: !!schoolId,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("class_arms")
         .select("*")
+        .eq("school_id", schoolId ?? "")
         .eq("is_active", true)
         .order("name", { ascending: true });
       if (error) throw error;
@@ -104,12 +110,14 @@ export default function StudentManagement() {
   });
 
   // Fetch classes
-  const { data: classes = [] } = useQuery({
-    queryKey: ["classes"],
+  const { data: classes = [], error: classesError } = useQuery({
+    queryKey: ["classes", schoolId],
+    enabled: !!schoolId,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("classes")
         .select("*")
+        .eq("school_id", schoolId ?? "")
         .eq("is_active", true)
         .order("level", { ascending: true });
       if (error) throw error;
@@ -270,6 +278,11 @@ export default function StudentManagement() {
 
   return (
     <div className="space-y-6">
+      {(studentsError || armsError || classesError) && (
+        <p role="alert" className="text-destructive">
+          Unable to load school records: {(studentsError || armsError || classesError)?.message}
+        </p>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Student Management</h1>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
+import { useSchoolContext } from "@/hooks/useSchoolContext";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -51,7 +51,7 @@ const SCORE_FIELD_MAP: Record<string, string> = {
 };
 
 export default function CBTScoreSync() {
-  const { user } = useAuth();
+  const { schoolId } = useSchoolContext();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -68,16 +68,17 @@ export default function CBTScoreSync() {
   const [showSyncResults, setShowSyncResults] = useState(false);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    if (schoolId) loadData();
+  }, [schoolId]);
 
   const loadData = async () => {
     const [sessRes, termRes] = await Promise.all([
-      supabase.from("academic_sessions").select("id, name").order("start_date", { ascending: false }),
-      supabase.from("terms").select("id, name, session_id").order("created_at", { ascending: false }),
+      supabase.from("academic_sessions").select("id, name").eq("school_id", schoolId ?? "").order("start_date", { ascending: false }),
+      supabase.from("terms").select("id, name, session_id").eq("school_id", schoolId ?? "").order("created_at", { ascending: false }),
     ]);
     setSessions(sessRes.data || []);
     setTerms(termRes.data || []);
+    if (sessRes.error || termRes.error) toast({ title: "Unable to load academic periods", description: (sessRes.error || termRes.error)?.message, variant: "destructive" });
     setLoading(false);
   };
 
