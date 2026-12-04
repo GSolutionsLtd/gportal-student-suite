@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -134,6 +135,44 @@
 }
 
 @layer utilities {
+  .font-display {
+    font-family: 'Manrope', 'Outfit', system-ui, sans-serif;
+  }
+
+  .font-editorial {
+    font-family: 'Instrument Serif', Georgia, serif;
+  }
+
+  .section-kicker {
+    @apply text-xs font-semibold uppercase text-primary;
+    letter-spacing: 0.18em;
+  }
+
+  .section-title {
+    @apply text-4xl font-semibold sm:text-5xl;
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+  }
+
+  .home-hero {
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(circle at 88% 18%, hsl(var(--primary) / 0.12), transparent 30rem),
+      radial-gradient(circle at 4% 86%, hsl(var(--primary-glow) / 0.08), transparent 28rem);
+  }
+
+  .home-grid {
+    background-image:
+      linear-gradient(hsl(var(--primary) / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--primary) / 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(to bottom, black, transparent 88%);
+  }
+
+  .home-dark-surface {
+    background: var(--gradient-hero);
+  }
+
   .gradient-primary {
     background: var(--gradient-primary);
   }
@@ -191,6 +230,14 @@
   to { 
     opacity: 1; 
     transform: scale(1); 
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-slide-up,
+  .animate-scale-in {
+    animation: none;
   }
 }
 

@@ -6,3 +6,4 @@
 - [x] Rename academic score labels to BOTT, CA1, CA2, Exams throughout screens and exports
 - [x] Harden and test school-scoped CBT score synchronization
 - [x] Make current session/term changes atomic and preserve archived records
+- [x] Redesign the homepage with a cinematic, professional layout, fix the headline overlap, and remove decorative icon clutter without changing the colour scheme

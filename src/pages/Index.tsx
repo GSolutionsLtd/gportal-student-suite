@@ -1,52 +1,18 @@
 import { Logo } from "@/components/Logo";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Menu as MenuIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import {
-  GraduationCap,
-  Users,
-  BookOpen,
-  BarChart3,
-  Shield,
-  FileCheck,
-  School,
-  ClipboardList,
-  Wallet,
-  MessagesSquare,
-  Sparkles,
-  Brain,
-  CalendarCheck,
-  Compass,
-  Cloud,
-  Smartphone,
-  Zap,
-  Building2,
-  Layers,
-  Lock,
-  CheckCircle2,
-  XCircle,
-  ArrowRight,
-  PlayCircle,
-  Phone,
-  Star,
-  Quote,
-  TrendingUp,
-  Cpu,
-  Rocket,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Menu, Play, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { ProductTourModal } from "@/components/ProductTourModal";
 import { trackCta } from "@/lib/trackCta";
 
-// Animated counter
 function Counter({ end, suffix = "", label }: { end: number; suffix?: string; label: string }) {
   const [val, setVal] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
@@ -55,83 +21,81 @@ function Counter({ end, suffix = "", label }: { end: number; suffix?: string; la
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+
     const obs = new IntersectionObserver(
       (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting && !started.current) {
-            started.current = true;
-            const duration = 1600;
-            const start = performance.now();
-            const step = (now: number) => {
-              const p = Math.min(1, (now - start) / duration);
-              const eased = 1 - Math.pow(1 - p, 3);
-              setVal(Math.floor(eased * end));
-              if (p < 1) requestAnimationFrame(step);
-            };
-            requestAnimationFrame(step);
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting || started.current) return;
+          started.current = true;
+
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            setVal(end);
+            return;
           }
+
+          const duration = 1400;
+          const start = performance.now();
+          const step = (now: number) => {
+            const progress = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setVal(Math.floor(eased * end));
+            if (progress < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
         });
       },
-      { threshold: 0.3 }
+      { threshold: 0.3 },
     );
+
     obs.observe(el);
     return () => obs.disconnect();
   }, [end]);
 
   return (
-    <div ref={ref} className="text-center">
-      <div className="text-4xl md:text-5xl font-bold text-primary tracking-tight">
+    <div ref={ref} className="py-5 text-center lg:text-left">
+      <div className="font-display text-3xl font-semibold tracking-[-0.04em] text-foreground md:text-4xl">
         {val.toLocaleString()}
         {suffix}
       </div>
-      <div className="text-sm text-muted-foreground mt-1">{label}</div>
+      <div className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">{label}</div>
     </div>
   );
 }
 
 const modules = [
   {
-    icon: ClipboardList,
     title: "Student Result Management",
     desc: "Compute results, PIN-based checker, broadsheets, cumulative reports, automated report cards & positioning.",
   },
   {
-    icon: FileCheck,
     title: "CBT Examination",
     desc: "Timed exams, question banks, auto-marking, practice tests and detailed performance analytics.",
   },
   {
-    icon: Wallet,
     title: "Fees & Finance",
     desc: "Online payments, invoicing, tracking, outstanding balances and a real-time revenue dashboard.",
   },
   {
-    icon: BookOpen,
     title: "Assignments",
     desc: "Create, submit, grade and analyse assignments in one streamlined teacher-student workflow.",
   },
   {
-    icon: Sparkles,
     title: "AI Lesson Planner",
     desc: "Upload curriculum and auto-generate editable lesson plans and lesson notes in seconds.",
   },
   {
-    icon: CalendarCheck,
     title: "Attendance",
     desc: "Student & teacher attendance, daily reports, analytics and instant parent notifications.",
   },
   {
-    icon: MessagesSquare,
     title: "Parent Engagement",
     desc: "Parent portal for progress, fees, announcements and secure messaging with teachers.",
   },
   {
-    icon: Compass,
     title: "CareerAid Clinic",
     desc: "Personality test, career recommendations, JAMB combinations, mock interviews & video counselling.",
   },
   {
-    icon: Brain,
     title: "AI Academic Analytics",
     desc: "Predict outcomes, detect at-risk students, spot trends and get actionable AI recommendations.",
   },
@@ -156,33 +120,33 @@ const gportal = [
 ];
 
 const benefits = [
-  { icon: Zap, title: "Save admin time", desc: "Automate results, fees, attendance and reports." },
-  { icon: TrendingUp, title: "Improve outcomes", desc: "AI flags at-risk learners early." },
-  { icon: Wallet, title: "Grow revenue", desc: "Online fees & clear collection tracking." },
-  { icon: Layers, title: "Cut paperwork", desc: "Digital records, archives and audit trails." },
-  { icon: MessagesSquare, title: "Engage parents", desc: "Real-time progress & school updates." },
-  { icon: BarChart3, title: "Decide with data", desc: "Dashboards for every stakeholder." },
+  { title: "Save admin time", desc: "Automate results, fees, attendance and reports." },
+  { title: "Improve outcomes", desc: "AI flags at-risk learners early." },
+  { title: "Grow revenue", desc: "Online fees & clear collection tracking." },
+  { title: "Cut paperwork", desc: "Digital records, archives and audit trails." },
+  { title: "Engage parents", desc: "Real-time progress & school updates." },
+  { title: "Decide with data", desc: "Dashboards for every stakeholder." },
 ];
 
 const audience = [
-  { icon: School, title: "Nursery Schools" },
-  { icon: BookOpen, title: "Primary Schools" },
-  { icon: GraduationCap, title: "Secondary Schools" },
-  { icon: Building2, title: "Colleges" },
-  { icon: Layers, title: "Educational Groups" },
-  { icon: Rocket, title: "Multi-Campus Schools" },
+  "Nursery Schools",
+  "Primary Schools",
+  "Secondary Schools",
+  "Colleges",
+  "Educational Groups",
+  "Multi-Campus Schools",
 ];
 
 const platformFeatures = [
-  { icon: Cloud, label: "Cloud-based" },
-  { icon: Shield, label: "Secure" },
-  { icon: Users, label: "Multi-user" },
-  { icon: Smartphone, label: "Mobile responsive" },
-  { icon: Zap, label: "Progressive Web App" },
-  { icon: Cpu, label: "AI-powered" },
-  { icon: Building2, label: "Multi-campus" },
-  { icon: Sparkles, label: "White-label ready" },
-  { icon: Lock, label: "Enterprise security" },
+  "Cloud-based",
+  "Secure",
+  "Multi-user",
+  "Mobile responsive",
+  "Progressive Web App",
+  "AI-powered",
+  "Multi-campus",
+  "White-label ready",
+  "Enterprise security",
 ];
 
 const testimonials = [
@@ -233,78 +197,111 @@ const faqs = [
   },
 ];
 
+const aiCapabilities = [
+  "Identify struggling learners early",
+  "Predict academic outcomes",
+  "Generate lesson notes instantly",
+  "Analyse school-wide performance",
+  "Recommend career paths for students",
+  "Support data-driven educational decisions",
+];
+
 export default function Index() {
   const navigate = useNavigate();
   const [tourOpen, setTourOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
   const goContact = (source: string) => {
     trackCta(source);
     navigate(`/contact?source=${encodeURIComponent(source)}`);
   };
 
+  const goTo = (to: string) => {
+    setMenuOpen(false);
+    navigate(to);
+  };
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 glass">
-        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-          <Logo />
-          <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-muted-foreground">
-            <a href="#modules" className="hover:text-primary transition-colors">Modules</a>
-            <a href="#why" className="hover:text-primary transition-colors">Why GPortal</a>
-            <a href="#ai" className="hover:text-primary transition-colors">AI</a>
-            <a href="#faq" className="hover:text-primary transition-colors">FAQ</a>
+    <div className="min-h-screen bg-background font-display">
+      <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur-xl">
+        <div className="container mx-auto flex h-[76px] max-w-[1320px] items-center justify-between px-5 sm:px-8">
+          <a href="#" aria-label="GPortal Suite home" className="shrink-0">
+            <Logo size="sm" />
+          </a>
+
+          <nav aria-label="Main navigation" className="hidden items-center gap-8 text-sm font-medium text-muted-foreground xl:flex">
+            <a href="#modules" className="transition-colors hover:text-foreground">Modules</a>
+            <a href="#why" className="transition-colors hover:text-foreground">Why GPortal</a>
+            <a href="#ai" className="transition-colors hover:text-foreground">AI</a>
+            <a href="#faq" className="transition-colors hover:text-foreground">FAQ</a>
           </nav>
-          <div className="hidden lg:flex items-center gap-2">
+
+          <div className="hidden items-center gap-1 xl:flex">
             <Button variant="ghost" size="sm" onClick={() => navigate("/check-result")}>Check Result</Button>
             <Button variant="ghost" size="sm" onClick={() => navigate("/careeraid")}>CareerAid Clinic</Button>
             <Button variant="ghost" size="sm" onClick={() => navigate("/counselor/auth")}>Become a Counselor</Button>
-            <Button variant="outline" size="sm" onClick={() => navigate("/auth")}>Sign In</Button>
-            <Button variant="hero" size="sm" onClick={() => goContact("header_request_demo")}>Request Demo</Button>
+            <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>Sign In</Button>
+            <Button size="sm" className="ml-2 rounded-full px-5" onClick={() => goContact("header_request_demo")}>
+              Request Demo
+            </Button>
           </div>
-          <div className="flex lg:hidden items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => navigate("/auth")}>Sign In</Button>
+
+          <div className="flex items-center gap-2 xl:hidden">
+            <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={() => navigate("/auth")}>
+              Sign In
+            </Button>
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Open menu">
-                  <MenuIcon className="h-5 w-5" />
+                <Button variant="outline" size="icon" aria-label="Open menu" className="rounded-full">
+                  <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[85vw] max-w-sm overflow-y-auto">
-                <SheetHeader>
-                  <SheetTitle className="text-left">Menu</SheetTitle>
+              <SheetContent side="right" className="w-[88vw] max-w-sm overflow-y-auto p-0">
+                <SheetHeader className="border-b border-border px-6 py-5">
+                  <SheetTitle className="text-left font-display">Explore GPortal</SheetTitle>
                 </SheetHeader>
-                <div className="mt-6 space-y-6">
-                  <div className="space-y-1">
-                    <p className="px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Explore</p>
+                <div className="flex min-h-[calc(100%-81px)] flex-col px-3 py-6">
+                  <nav aria-label="Mobile navigation" className="space-y-1">
                     {[
                       ["#modules", "Modules"],
                       ["#why", "Why GPortal"],
-                      ["#ai", "AI"],
-                      ["#faq", "FAQ"],
+                      ["#ai", "AI Advantage"],
+                      ["#faq", "Frequently Asked Questions"],
                     ].map(([href, label]) => (
-                      <a key={href} href={href} onClick={() => setMenuOpen(false)}
-                        className="block rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+                      <a
+                        key={href}
+                        href={href}
+                        onClick={() => setMenuOpen(false)}
+                        className="block rounded-lg px-4 py-3 text-base font-medium transition-colors hover:bg-secondary"
+                      >
                         {label}
                       </a>
                     ))}
-                  </div>
+                  </nav>
+                  <div className="my-5 h-px bg-border" />
                   <div className="space-y-1">
-                    <p className="px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Portals</p>
+                    <p className="px-4 pb-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Portals</p>
                     {[
                       ["/check-result", "Check Result"],
                       ["/careeraid", "CareerAid Clinic"],
                       ["/counselor/auth", "Become a Counselor"],
                       ["/auth", "Sign In / Sign Up"],
                     ].map(([to, label]) => (
-                      <button key={to} onClick={() => { setMenuOpen(false); navigate(to); }}
-                        className="block w-full text-left rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground">
+                      <button
+                        key={to}
+                        type="button"
+                        onClick={() => goTo(to)}
+                        className="block w-full rounded-lg px-4 py-3 text-left text-base font-medium transition-colors hover:bg-secondary"
+                      >
                         {label}
                       </button>
                     ))}
                   </div>
-                  <Button variant="hero" className="w-full" onClick={() => { setMenuOpen(false); goContact("header_request_demo"); }}>
-                    Request Demo
-                  </Button>
+                  <div className="mt-auto px-3 pt-8">
+                    <Button className="h-12 w-full rounded-full" onClick={() => goContact("header_request_demo")}>
+                      Request Demo <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>
@@ -312,390 +309,409 @@ export default function Index() {
         </div>
       </header>
 
-      {/* HERO */}
-      <section className="relative pt-32 pb-24 overflow-hidden">
-        <div className="absolute inset-0 gradient-hero opacity-[0.04]" />
-        <div className="absolute -top-20 -left-20 w-[28rem] h-[28rem] bg-primary/20 rounded-full blur-3xl animate-pulse-soft" />
-        <div className="absolute bottom-0 -right-20 w-[28rem] h-[28rem] bg-primary-glow/20 rounded-full blur-3xl animate-pulse-soft" />
-
-        <div className="container mx-auto px-4 relative">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-6 animate-fade-in">
-                <Sparkles className="h-3.5 w-3.5" />
-                AI-Powered School Digital Operating System
-              </div>
-              <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 leading-[1.1] animate-slide-up">
-                Run Your Entire School on One{" "}
-                <span className="bg-clip-text text-transparent gradient-primary">Intelligent Platform</span>
-              </h1>
-              <p className="text-lg text-muted-foreground mb-8 max-w-xl animate-slide-up" style={{ animationDelay: "100ms" }}>
-                GPortal Suite empowers schools to manage academics, examinations, finance, assignments,
-                communication, attendance, career guidance and AI-powered analytics — all from one secure cloud platform.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 animate-slide-up" style={{ animationDelay: "200ms" }}>
-                <Button size="xl" variant="hero" onClick={() => goContact("hero_request_demo")}>
-                  Request Demo <ArrowRight className="h-5 w-5" />
-                </Button>
-                <Button size="xl" variant="outline" onClick={() => setTourOpen(true)}>
-                  <PlayCircle className="h-5 w-5" /> Watch Product Tour
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground mt-6 italic">
-                "Where Smart Schools Go Digital."
-              </p>
-            </div>
-
-            {/* Mockup */}
-            <div className="relative animate-scale-in">
-              <div className="relative rounded-2xl overflow-hidden shadow-glow border border-border/50 bg-card">
-                <div className="h-8 bg-secondary flex items-center gap-1.5 px-3">
-                  <div className="h-2.5 w-2.5 rounded-full bg-destructive/60" />
-                  <div className="h-2.5 w-2.5 rounded-full bg-warning/60" />
-                  <div className="h-2.5 w-2.5 rounded-full bg-success/60" />
+      <main>
+        <section className="home-hero relative overflow-hidden border-b border-border/70">
+          <div className="home-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+          <div className="container relative mx-auto max-w-[1320px] px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:pb-28 lg:pt-24">
+            <div className="grid items-center gap-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 xl:gap-20">
+              <div className="max-w-2xl">
+                <div className="mb-7 flex items-center gap-3 animate-fade-in">
+                  <span className="h-px w-8 bg-primary" aria-hidden="true" />
+                  <p className="text-[11px] font-bold uppercase tracking-[0.17em] text-primary sm:text-xs">
+                    AI-Powered School Digital Operating System
+                  </p>
                 </div>
-                <div className="p-5 gradient-hero">
-                  <div className="grid grid-cols-3 gap-3 mb-4">
-                    {[
-                      { l: "Students", v: "1,284" },
-                      { l: "Results", v: "98%" },
-                      { l: "Revenue", v: "₦4.2M" },
-                    ].map((s) => (
-                      <div key={s.l} className="glass rounded-lg p-3">
-                        <div className="text-xs text-primary-foreground/70">{s.l}</div>
-                        <div className="text-lg font-bold text-primary-foreground">{s.v}</div>
+                <h1 className="max-w-[720px] text-[clamp(2.9rem,6.2vw,5.15rem)] font-semibold leading-[0.98] tracking-[-0.06em] text-foreground animate-slide-up">
+                  Run Your Entire School on One{" "}
+                  <span className="font-editorial font-normal italic tracking-[-0.035em] text-primary lg:block">
+                    Intelligent Platform
+                  </span>
+                </h1>
+                <p className="mt-7 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg animate-slide-up" style={{ animationDelay: "100ms" }}>
+                  GPortal Suite empowers schools to manage academics, examinations, finance, assignments,
+                  communication, attendance, career guidance and AI-powered analytics — all from one secure cloud platform.
+                </p>
+                <div className="mt-9 flex flex-col gap-3 sm:flex-row animate-slide-up" style={{ animationDelay: "180ms" }}>
+                  <Button size="lg" className="h-12 rounded-full px-7" onClick={() => goContact("hero_request_demo")}>
+                    Request Demo <ArrowRight className="h-4 w-4" />
+                  </Button>
+                  <Button size="lg" variant="outline" className="h-12 rounded-full bg-card/60 px-7" onClick={() => setTourOpen(true)}>
+                    <Play className="h-4 w-4" /> Watch Product Tour
+                  </Button>
+                </div>
+                <div className="mt-9 flex items-center gap-4 text-sm text-muted-foreground">
+                  <span className="h-8 w-px bg-primary/40" aria-hidden="true" />
+                  <p className="font-editorial text-lg italic">“Where Smart Schools Go Digital.”</p>
+                </div>
+              </div>
+
+              <div className="relative mx-auto w-full max-w-[640px] animate-scale-in lg:mx-0">
+                <div className="absolute -inset-8 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
+                <div className="relative overflow-hidden rounded-[24px] border border-border/60 bg-card shadow-glow">
+                  <div className="flex h-12 items-center justify-between border-b border-border/70 px-5">
+                    <div className="flex gap-1.5" aria-hidden="true">
+                      <span className="h-2 w-2 rounded-full bg-destructive/50" />
+                      <span className="h-2 w-2 rounded-full bg-warning/50" />
+                      <span className="h-2 w-2 rounded-full bg-success/50" />
+                    </div>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">GPortal Suite</span>
+                    <span className="h-2 w-2 rounded-full bg-success" aria-label="System online" />
+                  </div>
+
+                  <div className="gradient-hero p-5 text-primary-foreground sm:p-7">
+                    <div className="mb-7 flex items-end justify-between gap-4">
+                      <div>
+                        <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-primary-foreground/60">School overview</p>
+                        <p className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">Everything in one view.</p>
                       </div>
-                    ))}
-                  </div>
-                  <div className="glass rounded-lg p-4 h-40 flex items-end gap-2">
-                    {[40, 65, 50, 80, 60, 90, 75].map((h, i) => (
-                      <div
-                        key={i}
-                        className="flex-1 rounded-t bg-gradient-to-t from-primary to-primary-glow"
-                        style={{ height: `${h}%` }}
-                      />
-                    ))}
+                      <p className="hidden text-xs text-primary-foreground/60 sm:block">Live academic session</p>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                      {[
+                        { label: "Students", value: "1,284" },
+                        { label: "Results", value: "98%" },
+                        { label: "Revenue", value: "₦4.2M" },
+                      ].map((stat) => (
+                        <div key={stat.label} className="rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.07] p-3 sm:p-4">
+                          <p className="text-[10px] uppercase tracking-wider text-primary-foreground/60">{stat.label}</p>
+                          <p className="mt-2 text-lg font-semibold tracking-tight sm:text-2xl">{stat.value}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-4 rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.05] p-4 sm:p-5">
+                      <div className="mb-5 flex items-center justify-between text-xs">
+                        <span className="font-medium">Performance overview</span>
+                        <span className="text-primary-foreground/50">Last 7 days</span>
+                      </div>
+                      <div className="flex h-36 items-end gap-2 border-b border-primary-foreground/15 sm:gap-3">
+                        {[40, 65, 50, 80, 60, 90, 75].map((height, index) => (
+                          <div key={index} className="flex h-full flex-1 items-end">
+                            <div
+                              className="w-full rounded-t-sm gradient-primary"
+                              style={{ height: `${height}%`, opacity: 0.55 + index * 0.06 }}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-3 flex justify-between text-[9px] uppercase tracking-wider text-primary-foreground/40">
+                        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[10px] text-primary-foreground/70 sm:text-xs">
+                      {["Attendance", "New result", "Fee due"].map((item) => (
+                        <div key={item} className="rounded-lg border border-primary-foreground/10 px-2 py-3">{item}</div>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-              {/* Floating phone */}
-              <div className="hidden md:block absolute -bottom-8 -left-8 w-40 rounded-2xl overflow-hidden shadow-lg border-4 border-card bg-card">
-                <div className="p-3 gradient-primary text-primary-foreground text-xs font-semibold">GPortal Mobile</div>
-                <div className="p-3 space-y-2">
-                  {["Attendance", "New result", "Fee due"].map((t) => (
-                    <div key={t} className="text-xs p-2 rounded bg-secondary text-foreground">{t}</div>
-                  ))}
-                </div>
-              </div>
-              {/* Floating icons */}
-              <div className="absolute -top-6 -right-4 h-14 w-14 rounded-2xl gradient-primary shadow-lg flex items-center justify-center animate-pulse-soft">
-                <Brain className="h-6 w-6 text-primary-foreground" />
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* TRUST */}
-      <section className="py-16 border-y border-border bg-secondary/30">
-        <div className="container mx-auto px-4">
-          <p className="text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-3">
-            Trusted by schools for
-          </p>
-          <p className="text-center text-foreground font-medium mb-10">
-            Academic Excellence · Digital Transformation · Operational Efficiency · Secure Data Management
-          </p>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
-            <Counter end={120} suffix="+" label="Schools Onboarded" />
-            <Counter end={3400} suffix="+" label="Teachers" />
-            <Counter end={58000} suffix="+" label="Students" />
-            <Counter end={215000} suffix="+" label="Results Processed" />
-            <Counter end={12400} suffix="+" label="CBT Exams" />
-          </div>
-        </div>
-      </section>
-
-      {/* MODULES */}
-      <section id="modules" className="py-24">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <div className="inline-flex px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-4">
-              Complete Product Ecosystem
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">One platform. Every school workflow.</h2>
-            <p className="text-muted-foreground">
-              Nine deeply-integrated modules replace the patchwork of tools schools use today.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {modules.map((m, i) => (
-              <Card
-                key={m.title}
-                className="group p-6 hover:shadow-glow hover:border-primary/40 transition-all duration-300 animate-slide-up"
-                style={{ animationDelay: `${i * 60}ms` }}
-              >
-                <div className="h-12 w-12 rounded-xl gradient-primary flex items-center justify-center shadow-md mb-4 group-hover:scale-110 transition-transform">
-                  <m.icon className="h-6 w-6 text-primary-foreground" />
-                </div>
-                <h3 className="font-semibold text-lg mb-2">{m.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed mb-4">{m.desc}</p>
-                <Button variant="link" size="sm" className="px-0 h-auto text-primary" onClick={() => goContact(`module_${m.title}`)}>
-                  Learn more <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* WHY */}
-      <section id="why" className="py-24 bg-secondary/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Why GPortal Suite?</h2>
-            <p className="text-muted-foreground">See how we compare to traditional school systems.</p>
-          </div>
-          <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-            <Card className="p-8 border-destructive/20">
-              <h3 className="font-semibold text-xl mb-6 text-muted-foreground">Traditional School Systems</h3>
-              <ul className="space-y-3">
-                {traditional.map((t) => (
-                  <li key={t} className="flex items-start gap-3 text-sm">
-                    <XCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground">{t}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-            <Card className="p-8 border-primary/30 bg-gradient-to-br from-primary/5 to-transparent shadow-glow">
-              <h3 className="font-semibold text-xl mb-6 text-primary">GPortal Suite</h3>
-              <ul className="space-y-3">
-                {gportal.map((t) => (
-                  <li key={t} className="flex items-start gap-3 text-sm">
-                    <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                    <span className="text-foreground font-medium">{t}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* BENEFITS */}
-      <section className="py-24">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Platform Benefits</h2>
-            <p className="text-muted-foreground">Real outcomes for administrators, teachers, students and parents.</p>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {benefits.map((b) => (
-              <div key={b.title} className="p-6 rounded-2xl border border-border/60 hover:border-primary/40 hover:bg-primary/[0.03] transition-all">
-                <b.icon className="h-8 w-8 text-primary mb-3" />
-                <h3 className="font-semibold mb-1">{b.title}</h3>
-                <p className="text-sm text-muted-foreground">{b.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* AI */}
-      <section id="ai" className="py-24 gradient-hero text-primary-foreground relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary-glow/20 rounded-full blur-3xl" />
-        <div className="container mx-auto px-4 relative">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary-foreground/10 text-primary-foreground text-xs font-semibold mb-6">
-                <Brain className="h-3.5 w-3.5" /> AI Advantage
-              </div>
-              <h2 className="text-3xl md:text-5xl font-bold mb-6 leading-tight">
-                Meet Your School's AI Assistant
-              </h2>
-              <p className="text-primary-foreground/80 mb-8 text-lg">
-                GPortal Suite uses Artificial Intelligence to give schools superpowers — from teaching support to
-                strategic decision-making.
+        <section className="border-b border-border/70 bg-card/50">
+          <div className="container mx-auto max-w-[1320px] px-5 py-12 sm:px-8 lg:py-14">
+            <div className="mb-6 flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Trusted by schools for</p>
+              <p className="text-sm text-muted-foreground lg:text-right">
+                Academic Excellence · Digital Transformation · Operational Efficiency · Secure Data Management
               </p>
-              <ul className="space-y-3">
-                {[
-                  "Identify struggling learners early",
-                  "Predict academic outcomes",
-                  "Generate lesson notes instantly",
-                  "Analyse school-wide performance",
-                  "Recommend career paths for students",
-                  "Support data-driven educational decisions",
-                ].map((f) => (
-                  <li key={f} className="flex items-start gap-3">
-                    <Sparkles className="h-5 w-5 text-primary-glow shrink-0 mt-0.5" />
-                    <span className="text-primary-foreground/90">{f}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
-            <div className="relative">
-              <div className="glass rounded-3xl p-8 border-primary-foreground/10">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="h-12 w-12 rounded-2xl gradient-primary flex items-center justify-center shadow-glow">
-                    <Cpu className="h-6 w-6 text-primary-foreground" />
+            <div className="grid grid-cols-2 divide-x divide-y divide-border/70 border-y border-border/70 md:grid-cols-5 md:divide-y-0">
+              <Counter end={120} suffix="+" label="Schools Onboarded" />
+              <Counter end={3400} suffix="+" label="Teachers" />
+              <Counter end={58000} suffix="+" label="Students" />
+              <Counter end={215000} suffix="+" label="Results Processed" />
+              <Counter end={12400} suffix="+" label="CBT Exams" />
+            </div>
+          </div>
+        </section>
+
+        <section id="modules" className="scroll-mt-24 py-20 sm:py-24 lg:py-28">
+          <div className="container mx-auto max-w-[1320px] px-5 sm:px-8">
+            <div className="mb-12 grid gap-5 lg:grid-cols-2 lg:items-end">
+              <div>
+                <p className="section-kicker">01 / Complete Product Ecosystem</p>
+                <h2 className="section-title mt-4">One platform.<br />Every school workflow.</h2>
+              </div>
+              <p className="max-w-md text-base leading-7 text-muted-foreground lg:ml-auto">
+                Nine deeply-integrated modules replace the patchwork of tools schools use today.
+              </p>
+            </div>
+
+            <div className="grid border-l border-t border-border/80 md:grid-cols-2 lg:grid-cols-3">
+              {modules.map((module, index) => (
+                <article
+                  key={module.title}
+                  className="group flex min-h-[290px] flex-col border-b border-r border-border/80 bg-card/30 p-7 transition-colors duration-300 hover:bg-card sm:p-8"
+                >
+                  <div className="mb-10 flex items-center justify-between">
+                    <span className="text-xs font-semibold tracking-[0.16em] text-primary">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="h-px w-10 bg-border transition-all duration-300 group-hover:w-16 group-hover:bg-primary" aria-hidden="true" />
                   </div>
+                  <h3 className="text-xl font-semibold tracking-[-0.025em]">{module.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-muted-foreground">{module.desc}</p>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    className="mt-auto h-auto justify-start px-0 pt-6 text-primary no-underline"
+                    onClick={() => goContact(`module_${module.title}`)}
+                  >
+                    Learn more <ArrowUpRight className="h-4 w-4" />
+                  </Button>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="why" className="scroll-mt-24 border-y border-border/70 bg-secondary/40 py-20 sm:py-24 lg:py-28">
+          <div className="container mx-auto max-w-[1180px] px-5 sm:px-8">
+            <div className="mb-12 max-w-2xl">
+              <p className="section-kicker">02 / The GPortal Difference</p>
+              <h2 className="section-title mt-4">Why GPortal Suite?</h2>
+              <p className="mt-4 text-muted-foreground">See how we compare to traditional school systems.</p>
+            </div>
+            <div className="grid gap-5 md:grid-cols-2">
+              <div className="rounded-2xl border border-border/80 bg-card p-7 sm:p-9">
+                <p className="mb-8 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Traditional School Systems</p>
+                <ul className="space-y-5">
+                  {traditional.map((item) => (
+                    <li key={item} className="flex items-start gap-3 text-sm text-muted-foreground">
+                      <X className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/60" strokeWidth={1.7} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-2xl border border-primary/30 bg-card p-7 shadow-lg sm:p-9">
+                <p className="mb-8 text-xs font-semibold uppercase tracking-[0.16em] text-primary">GPortal Suite</p>
+                <ul className="space-y-5">
+                  {gportal.map((item) => (
+                    <li key={item} className="flex items-start gap-3 text-sm font-medium text-foreground">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="mt-20">
+              <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <h3 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Platform Benefits</h3>
+                <p className="max-w-md text-sm text-muted-foreground">Real outcomes for administrators, teachers, students and parents.</p>
+              </div>
+              <div className="grid border-t border-border/80 sm:grid-cols-2 lg:grid-cols-3">
+                {benefits.map((benefit, index) => (
+                  <div key={benefit.title} className="border-b border-border/80 py-7 sm:odd:pr-8 sm:even:pl-8 lg:pr-8 lg:even:pl-0">
+                    <span className="text-xs font-semibold text-primary">{String(index + 1).padStart(2, "0")}</span>
+                    <h4 className="mt-3 text-lg font-semibold">{benefit.title}</h4>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{benefit.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="ai" className="home-dark-surface relative scroll-mt-24 overflow-hidden py-20 text-primary-foreground sm:py-24 lg:py-32">
+          <div className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full border border-primary-foreground/10" aria-hidden="true" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-[24rem] w-[24rem] rounded-full border border-primary-foreground/10" aria-hidden="true" />
+          <div className="container relative mx-auto max-w-[1240px] px-5 sm:px-8">
+            <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+              <div>
+                <div className="mb-6 flex items-center gap-3">
+                  <span className="h-px w-8 bg-primary-glow" aria-hidden="true" />
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-foreground/70">03 / AI Advantage</p>
+                </div>
+                <h2 className="max-w-xl text-4xl font-semibold leading-[1.05] tracking-[-0.05em] sm:text-5xl lg:text-6xl">
+                  Meet Your School's <span className="font-editorial font-normal italic">AI Assistant</span>
+                </h2>
+                <p className="mt-6 max-w-xl text-base leading-8 text-primary-foreground/70 sm:text-lg">
+                  GPortal Suite uses Artificial Intelligence to give schools superpowers — from teaching support to
+                  strategic decision-making.
+                </p>
+                <ul className="mt-9 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                  {aiCapabilities.map((feature) => (
+                    <li key={feature} className="flex items-start gap-3 text-sm text-primary-foreground/85">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary-glow" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-[24px] border border-primary-foreground/15 bg-primary-foreground/[0.06] p-5 backdrop-blur-sm sm:p-8">
+                <div className="mb-8 flex items-center justify-between border-b border-primary-foreground/10 pb-6">
                   <div>
-                    <div className="font-semibold text-primary-foreground">GPortal AI</div>
-                    <div className="text-xs text-primary-foreground/60">Analysing school data…</div>
+                    <p className="text-lg font-semibold">GPortal AI</p>
+                    <p className="mt-1 text-xs text-primary-foreground/55">Analysing school data…</p>
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-foreground/60">
+                    <span className="h-2 w-2 rounded-full bg-success" /> Live
                   </div>
                 </div>
                 <div className="space-y-3">
                   {[
-                    { l: "5 students at academic risk in JSS2", t: "Insight" },
-                    { l: "Suggest tutoring group for Mathematics", t: "Action" },
-                    { l: "Fee collection trending +18% this term", t: "Trend" },
-                  ].map((c) => (
-                    <div key={c.l} className="rounded-xl p-4 bg-primary-foreground/5 border border-primary-foreground/10">
-                      <div className="text-[10px] uppercase tracking-wider text-primary-glow font-semibold">{c.t}</div>
-                      <div className="text-sm text-primary-foreground mt-1">{c.l}</div>
+                    { label: "5 students at academic risk in JSS2", type: "Insight", number: "01" },
+                    { label: "Suggest tutoring group for Mathematics", type: "Action", number: "02" },
+                    { label: "Fee collection trending +18% this term", type: "Trend", number: "03" },
+                  ].map((insight) => (
+                    <div key={insight.label} className="grid grid-cols-[auto_1fr] gap-4 rounded-xl border border-primary-foreground/10 bg-primary-foreground/[0.04] p-4 sm:p-5">
+                      <span className="text-xs font-semibold text-primary-foreground/35">{insight.number}</span>
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-glow">{insight.type}</p>
+                        <p className="mt-2 text-sm leading-6 text-primary-foreground/90">{insight.label}</p>
+                      </div>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* WHO WE SERVE */}
-      <section className="py-24">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Who We Serve</h2>
-            <p className="text-muted-foreground">Purpose-built for every stage of Nigerian and African education.</p>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {audience.map((a) => (
-              <div key={a.title} className="p-6 rounded-2xl border border-border/60 text-center hover:border-primary/40 hover:shadow-md transition-all">
-                <a.icon className="h-8 w-8 text-primary mx-auto mb-3" />
-                <div className="text-sm font-medium">{a.title}</div>
+        <section className="py-20 sm:py-24 lg:py-28">
+          <div className="container mx-auto max-w-[1240px] px-5 sm:px-8">
+            <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
+              <div>
+                <p className="section-kicker">04 / Who We Serve</p>
+                <h2 className="section-title mt-4">Who We Serve</h2>
+                <p className="mt-5 max-w-sm leading-7 text-muted-foreground">Purpose-built for every stage of Nigerian and African education.</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* PLATFORM FEATURES */}
-      <section className="py-20 bg-secondary/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-3">Platform Features</h2>
-            <p className="text-muted-foreground">Built to enterprise standards from day one.</p>
-          </div>
-          <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-4 max-w-6xl mx-auto">
-            {platformFeatures.map((p) => (
-              <div key={p.label} className="flex flex-col items-center text-center gap-2 p-3">
-                <div className="h-12 w-12 rounded-xl bg-card border border-border shadow-sm flex items-center justify-center">
-                  <p.icon className="h-5 w-5 text-primary" />
-                </div>
-                <div className="text-xs font-medium text-muted-foreground">{p.label}</div>
+              <div className="grid grid-cols-1 border-t border-border/80 sm:grid-cols-2">
+                {audience.map((item, index) => (
+                  <div key={item} className="flex items-center gap-5 border-b border-border/80 py-6 sm:odd:pr-6 sm:even:pl-6">
+                    <span className="text-xs font-semibold text-primary">{String(index + 1).padStart(2, "0")}</span>
+                    <h3 className="text-lg font-semibold tracking-[-0.02em]">{item}</h3>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* TESTIMONIALS */}
-      <section className="py-24">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Loved by Schools & Families</h2>
-            <p className="text-muted-foreground">Real feedback from principals, teachers and parents.</p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map((t) => (
-              <Card key={t.name} className="p-6 hover:shadow-lg transition-all">
-                <Quote className="h-8 w-8 text-primary/30 mb-3" />
-                <p className="text-sm text-foreground leading-relaxed mb-6">{t.quote}</p>
-                <div className="flex items-center gap-1 mb-3">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-warning text-warning" />
-                  ))}
-                </div>
-                <div className="font-semibold text-sm">{t.name}</div>
-                <div className="text-xs text-muted-foreground">{t.role}</div>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="py-24 bg-secondary/30">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-3">Frequently Asked Questions</h2>
-            <p className="text-muted-foreground">Everything you need to know before onboarding.</p>
-          </div>
-          <Accordion type="single" collapsible className="bg-card rounded-2xl border border-border px-6">
-            {faqs.map((f, i) => (
-              <AccordionItem key={f.q} value={`item-${i}`} className="border-b last:border-0">
-                <AccordionTrigger className="text-left font-semibold">{f.q}</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
-      </section>
-
-      {/* FINAL CTA */}
-      <section className="py-24">
-        <div className="container mx-auto px-4">
-          <div className="relative rounded-3xl overflow-hidden gradient-primary p-12 md:p-16 text-center shadow-glow">
-            <div className="absolute inset-0 opacity-20">
-              <div className="absolute top-0 left-1/4 w-64 h-64 bg-primary-foreground/20 rounded-full blur-3xl" />
-              <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-primary-foreground/20 rounded-full blur-3xl" />
             </div>
-            <div className="relative">
-              <h2 className="text-3xl md:text-5xl font-bold text-primary-foreground mb-4">
-                Ready to Transform Your School?
-              </h2>
-              <p className="text-primary-foreground/80 max-w-xl mx-auto mb-8">
-                Join the schools already going digital with GPortal Suite. Book a live demo or talk to our sales team today.
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Button size="xl" variant="secondary" onClick={() => goContact("cta_book_live_demo")}>
-                  Book a Live Demo <ArrowRight className="h-5 w-5" />
-                </Button>
-                <Button size="xl" variant="outline" onClick={() => goContact("cta_contact_sales")} className="bg-transparent border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-                  <Phone className="h-5 w-5" /> Contact Sales
-                </Button>
-                <Button size="xl" variant="ghost" onClick={() => goContact("cta_free_consultation")} className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-                  Start Free Consultation
-                </Button>
+
+            <div className="mt-24">
+              <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="section-kicker">05 / Platform Features</p>
+                  <h2 className="mt-4 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Platform Features</h2>
+                </div>
+                <p className="text-sm text-muted-foreground">Built to enterprise standards from day one.</p>
+              </div>
+              <div className="grid grid-cols-2 border-l border-t border-border/80 sm:grid-cols-3 lg:grid-cols-9">
+                {platformFeatures.map((feature) => (
+                  <div key={feature} className="flex min-h-28 items-end border-b border-r border-border/80 p-4 text-sm font-medium leading-5 text-muted-foreground">
+                    {feature}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* FOOTER */}
-      <footer className="bg-sidebar text-sidebar-foreground pt-16 pb-8">
-        <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-10 mb-12">
+        <section className="border-y border-border/70 bg-secondary/40 py-20 sm:py-24 lg:py-28">
+          <div className="container mx-auto max-w-[1240px] px-5 sm:px-8">
+            <div className="mb-12 max-w-2xl">
+              <p className="section-kicker">06 / School Stories</p>
+              <h2 className="section-title mt-4">Loved by Schools & Families</h2>
+              <p className="mt-4 text-muted-foreground">Real feedback from principals, teachers and parents.</p>
+            </div>
+            <div className="grid gap-5 md:grid-cols-3">
+              {testimonials.map((testimonial) => (
+                <figure key={testimonial.name} className="flex min-h-[310px] flex-col rounded-2xl border border-border/80 bg-card p-7 sm:p-8">
+                  <div className="font-editorial text-6xl leading-none text-primary/35" aria-hidden="true">“</div>
+                  <blockquote className="mt-3 font-editorial text-[1.45rem] leading-[1.45] text-foreground">{testimonial.quote}</blockquote>
+                  <figcaption className="mt-auto border-t border-border/70 pt-6">
+                    <div className="text-sm font-semibold">{testimonial.name}</div>
+                    <div className="mt-1 text-xs text-muted-foreground">{testimonial.role}</div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="faq" className="scroll-mt-24 py-20 sm:py-24 lg:py-28">
+          <div className="container mx-auto grid max-w-[1180px] gap-10 px-5 sm:px-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
+            <div>
+              <p className="section-kicker">07 / FAQ</p>
+              <h2 className="section-title mt-4">Frequently Asked Questions</h2>
+              <p className="mt-5 max-w-sm leading-7 text-muted-foreground">Everything you need to know before onboarding.</p>
+            </div>
+            <Accordion type="single" collapsible className="border-t border-border/80">
+              {faqs.map((faq, index) => (
+                <AccordionItem key={faq.q} value={`item-${index}`} className="border-b border-border/80">
+                  <AccordionTrigger className="py-6 text-left text-base font-semibold hover:no-underline">
+                    <span className="flex items-start gap-4">
+                      <span className="mt-1 text-[10px] font-semibold text-primary">{String(index + 1).padStart(2, "0")}</span>
+                      {faq.q}
+                    </span>
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-6 pl-9 pr-8 leading-7 text-muted-foreground">{faq.a}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </section>
+
+        <section className="pb-20 pt-4 sm:pb-24">
+          <div className="container mx-auto max-w-[1320px] px-5 sm:px-8">
+            <div className="home-dark-surface relative overflow-hidden rounded-[28px] px-6 py-12 text-primary-foreground shadow-glow sm:px-10 sm:py-16 lg:px-16 lg:py-20">
+              <div className="pointer-events-none absolute -bottom-48 -right-24 h-96 w-96 rounded-full border border-primary-foreground/10" aria-hidden="true" />
+              <div className="relative grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
+                <div className="max-w-2xl">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-foreground/60">Your next chapter starts here</p>
+                  <h2 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.05em] sm:text-5xl">Ready to Transform Your School?</h2>
+                  <p className="mt-5 max-w-xl leading-7 text-primary-foreground/70">
+                    Join the schools already going digital with GPortal Suite. Book a live demo or talk to our sales team today.
+                  </p>
+                </div>
+                <div className="flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+                  <Button size="lg" variant="secondary" className="rounded-full px-6" onClick={() => goContact("cta_book_live_demo")}>
+                    Book a Live Demo <ArrowRight className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="rounded-full border-primary-foreground/25 bg-transparent px-6 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                    onClick={() => goContact("cta_contact_sales")}
+                  >
+                    Contact Sales
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="ghost"
+                    className="rounded-full px-6 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                    onClick={() => goContact("cta_free_consultation")}
+                  >
+                    Start Free Consultation
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="bg-sidebar pb-8 pt-16 text-sidebar-foreground sm:pt-20">
+        <div className="container mx-auto max-w-[1320px] px-5 sm:px-8">
+          <div className="grid gap-12 border-b border-sidebar-border pb-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
             <div>
               <Logo variant="light" />
-              <p className="text-sm text-sidebar-foreground/70 mt-4 max-w-xs">
+              <p className="mt-5 max-w-xs text-sm leading-7 text-sidebar-foreground/65">
                 Where Smart Schools Go Digital. The complete AI-powered School Digital Operating System.
               </p>
-              <div className="mt-5 text-sm space-y-1">
-                <div className="flex items-center gap-2 text-sidebar-foreground/80">
-                  <Phone className="h-4 w-4" /> 07039485184
-                </div>
-                <div className="flex items-center gap-2 text-sidebar-foreground/80">
-                  <Phone className="h-4 w-4" /> 07084336702
-                </div>
+              <div className="mt-6 flex flex-col gap-2 text-sm text-sidebar-foreground/75">
+                <a href="tel:07039485184" className="transition-colors hover:text-sidebar-foreground">07039485184</a>
+                <a href="tel:07084336702" className="transition-colors hover:text-sidebar-foreground">07084336702</a>
               </div>
             </div>
             <div>
-              <div className="font-semibold mb-4 text-sidebar-foreground">Product Modules</div>
-              <ul className="space-y-2 text-sm text-sidebar-foreground/70">
+              <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50">Product Modules</h3>
+              <ul className="space-y-3 text-sm text-sidebar-foreground/75">
                 {[
                   "Result Management",
                   "CBT Examinations",
@@ -703,33 +719,30 @@ export default function Index() {
                   "Assignments",
                   "AI Lesson Planner",
                   "CareerAid Clinic",
-                ].map((m) => (
-                  <li key={m}>
-                    <button
-                      type="button"
-                      onClick={() => goContact(`footer_module_${m}`)}
-                      className="hover:text-sidebar-foreground text-left"
-                    >
-                      {m}
+                ].map((module) => (
+                  <li key={module}>
+                    <button type="button" onClick={() => goContact(`footer_module_${module}`)} className="text-left transition-colors hover:text-sidebar-foreground">
+                      {module}
                     </button>
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <div className="font-semibold mb-4 text-sidebar-foreground">Quick Links</div>
-              <ul className="space-y-2 text-sm text-sidebar-foreground/70">
-                <li><a href="#modules" className="hover:text-sidebar-foreground">Modules</a></li>
-                <li><a href="#why" className="hover:text-sidebar-foreground">Why GPortal</a></li>
-                <li><a href="#ai" className="hover:text-sidebar-foreground">AI Advantage</a></li>
-                <li><a href="#faq" className="hover:text-sidebar-foreground">FAQ</a></li>
-                <li><a href="/contact" className="hover:text-sidebar-foreground">Contact Sales</a></li>
-                <li><a href="/auth" className="hover:text-sidebar-foreground">Sign In</a></li>
+              <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50">Quick Links</h3>
+              <ul className="space-y-3 text-sm text-sidebar-foreground/75">
+                <li><a href="#modules" className="transition-colors hover:text-sidebar-foreground">Modules</a></li>
+                <li><a href="#why" className="transition-colors hover:text-sidebar-foreground">Why GPortal</a></li>
+                <li><a href="#ai" className="transition-colors hover:text-sidebar-foreground">AI Advantage</a></li>
+                <li><a href="#faq" className="transition-colors hover:text-sidebar-foreground">FAQ</a></li>
+                <li><a href="/contact" className="transition-colors hover:text-sidebar-foreground">Contact Sales</a></li>
+                <li><a href="/counselor/auth" className="transition-colors hover:text-sidebar-foreground">Become a Counselor</a></li>
+                <li><a href="/auth" className="transition-colors hover:text-sidebar-foreground">Sign In</a></li>
               </ul>
             </div>
             <div>
-              <div className="font-semibold mb-4 text-sidebar-foreground">Company</div>
-              <ul className="space-y-2 text-sm text-sidebar-foreground/70">
+              <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50">Company</h3>
+              <ul className="space-y-3 text-sm text-sidebar-foreground/75">
                 <li>Geekie I-Solutions Limited</li>
                 <li>Privacy Policy</li>
                 <li>Terms of Service</li>
@@ -738,9 +751,9 @@ export default function Index() {
               </ul>
             </div>
           </div>
-          <div className="border-t border-sidebar-border pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-sidebar-foreground/60">
-            <div>© {new Date().getFullYear()} Geekie I-Solutions Limited. All rights reserved.</div>
-            <div>GPortal Suite — Where Smart Schools Go Digital.</div>
+          <div className="flex flex-col gap-3 pt-7 text-xs text-sidebar-foreground/50 md:flex-row md:items-center md:justify-between">
+            <p>© {new Date().getFullYear()} Geekie I-Solutions Limited. All rights reserved.</p>
+            <p>GPortal Suite — Where Smart Schools Go Digital.</p>
           </div>
         </div>
       </footer>
